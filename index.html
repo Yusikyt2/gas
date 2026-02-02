@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 14 Pro | Apple</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Loaders for OBJ and MTL -->
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/MTLLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/loaders/OBJLoader.js"></script>
+    <!-- Animation libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        section {
+            position: relative;
+            z-index: 20;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 5% 10%;
+        }
+
+        .dynamic-island {
+            width: 120px;
+            height: 35px;
+            background: #000;
+            border-radius: 20px;
+            margin: 0 auto;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .text-gradient {
+            background: linear-gradient(180deg, #fff 0%, #a2a2a2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-apple {
+            background: #0071e3;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 980px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: #333;
+            margin-top: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <h2 class="text-4xl font-bold tracking-tighter" id="intro-text">Pro. Beyond.</h2>
+        <div class="loader-bar">
+            <div class="loader-progress" id="progress"></div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <nav class="fixed top-0 w-full z-50 p-6 flex justify-between items-center bg-black/50 backdrop-blur-lg">
+        <div class="flex items-center space-x-2 ml-10">
+            <svg height="24" viewBox="0 0 512 512" width="24" xmlns="http://www.w3.org/2000/svg" fill="white"><path d="m415.44 260.49a111.41 111.41 0 0 1 53.64-94 114.7 114.7 0 0 0 -90.07-48.64c-38.14-3.88-74.39 22.37-93.75 22.37s-50.1-21.82-82.5-21.22a119.34 119.34 0 0 0 -100.32 60.54c-43.1 74.74-11 185 31 245.71 20.5 29.74 45.1 63.15 77.41 62a110.1 110.1 0 0 0 73.13-26.6c26.1-21.49 29-21.49 73.41-21.49s44.66 21 73.41 21.49a112.55 112.55 0 0 0 76.53-41.22c17.5-25.66 24.63-50.55 25-51.84a3 3 0 0 0 -1.67-3.62c-1.39-.51-112.11-43-112.32-133.48zm-65.48-151.72a106.39 106.39 0 0 0 24.84-75.24 3.4 3.4 0 0 0 -3.81-3.23 109.84 109.84 0 0 0 -72.63 37.36 102.72 102.72 0 0 0 -25.54 71.9 3.32 3.32 0 0 0 3.69 3.23c1.78-.01 39.54-1.37 73.45-34.02z"/></svg>
+        </div>
+        <div class="hidden md:flex space-x-8 text-[12px] font-medium text-gray-400 uppercase tracking-widest">
+            <a href="#" class="hover:text-white transition">Обзор</a>
+            <a href="#" class="hover:text-white transition">Камеры</a>
+            <a href="#" class="hover:text-white transition">Дисплей</a>
+            <a href="#" class="hover:text-white transition">Купить</a>
+        </div>
+        <div class="mr-10">
+            <button class="btn-apple text-sm">Предзаказ</button>
+        </div>
+    </nav>
+
+    <section id="hero">
+        <div class="container mx-auto text-center reveal">
+            <div class="dynamic-island mb-10">
+                <div class="text-[10px] text-white opacity-0 transition-opacity duration-500 hover:opacity-100">Dynamic Island</div>
+            </div>
+            <h1 class="text-7xl md:text-9xl font-extrabold mb-4 tracking-tighter text-gradient">iPhone 14 Pro</h1>
+            <p class="text-2xl md:text-3xl font-light text-gray-400">Волшебный новый способ взаимодействия.</p>
+        </div>
+    </section>
+
+    <section id="dynamic-island-info">
+        <div class="grid md:grid-cols-2 gap-10 items-center w-full">
+            <div class="reveal">
+                <h2 class="text-5xl font-bold mb-6">Встречайте<br><span class="text-purple-400">Dynamic Island.</span></h2>
+                <p class="text-xl text-gray-400 font-light leading-relaxed">
+                    Инновация, которая стирает грань между железом и интерфейсом.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="camera">
+        <div class="grid md:grid-cols-2 gap-10 items-center w-full">
+            <div></div>
+            <div class="reveal">
+                <span class="text-purple-500 font-bold uppercase tracking-widest text-sm block mb-4">Система камер Pro</span>
+                <h2 class="text-6xl font-extrabold mb-8 text-gradient leading-none">48 Мп.</h2>
+            </div>
+        </div>
+    </section>
+
+    <section id="finish" class="flex-col justify-center text-center">
+        <div class="reveal">
+            <h2 class="text-6xl font-bold mb-10">Pro. По всем пунктам.</h2>
+            <button class="btn-apple text-xl px-12 py-5">Заказать сейчас</button>
+        </div>
+    </section>
+
+    <script>
+        /**
+         * КОНФИГУРАЦИЯ ЗАГРУЗКИ
+         * Если вы залили файлы на GitHub, укажите здесь базовый путь к папке.
+         * Пример: 'https://raw.githubusercontent.com/username/repo/main/path_to_files/'
+         */
+        const CONFIG = {
+            baseUrl: 'scene.zip/', // Если файлы в той же папке или в zip-архиве на GitHub
+            objFile: 'scene.obj',
+            mtlFile: 'scene.mtl'
+        };
+
+        let scene, camera, renderer, iphoneModel;
+        const container = document.getElementById('canvas-container');
+        const progressEl = document.getElementById('progress');
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            container.appendChild(renderer.domElement);
+
+            // Освещение
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const light1 = new THREE.DirectionalLight(0xffffff, 1.2);
+            light1.position.set(5, 5, 5);
+            scene.add(light1);
+
+            const light2 = new THREE.DirectionalLight(0x432b5b, 0.8);
+            light2.position.set(-5, 5, 2);
+            scene.add(light2);
+
+            // ЗАГРУЗКА МОДЕЛИ
+            const mtlLoader = new THREE.MTLLoader();
+            mtlLoader.setPath(CONFIG.baseUrl);
+            
+            mtlLoader.load(CONFIG.mtlFile, (materials) => {
+                materials.preload();
+                
+                const objLoader = new THREE.OBJLoader();
+                objLoader.setMaterials(materials);
+                objLoader.setPath(CONFIG.baseUrl);
+                
+                objLoader.load(CONFIG.objFile, (object) => {
+                    iphoneModel = object;
+                    
+                    // Центрирование и масштабирование
+                    const box = new THREE.Box3().setFromObject(iphoneModel);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+                    
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const scale = 5 / maxDim; 
+                    iphoneModel.scale.set(scale, scale, scale);
+                    iphoneModel.position.sub(center.multiplyScalar(scale));
+                    
+                    scene.add(iphoneModel);
+
+                    // Убираем оверлей
+                    gsap.to("#intro-overlay", { 
+                        y: "-100%", 
+                        duration: 1.2, 
+                        ease: "expo.inOut",
+                        onComplete: () => {
+                            document.getElementById('intro-overlay').style.display = 'none';
+                            setupAnimations();
+                        }
+                    });
+                    
+                    animate();
+                }, 
+                (xhr) => {
+                    if (xhr.lengthComputable) {
+                        const percent = (xhr.loaded / xhr.total) * 100;
+                        progressEl.style.width = percent + '%';
+                    }
+                },
+                (error) => console.error('Error loading OBJ:', error));
+            }, undefined, (error) => console.error('Error loading MTL:', error));
+
+            camera.position.z = 10;
+        }
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        function setupAnimations() {
+            if (!iphoneModel) return;
+
+            // Анимации скролла
+            gsap.to(iphoneModel.rotation, {
+                scrollTrigger: {
+                    trigger: "#hero",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: 1
+                },
+                y: Math.PI * 2,
+                x: 0.2
+            });
+
+            gsap.to(iphoneModel.position, {
+                scrollTrigger: {
+                    trigger: "#dynamic-island-info",
+                    start: "top bottom",
+                    end: "top top",
+                    scrub: 1
+                },
+                x: 2.5,
+                z: 5
+            });
+
+            gsap.to(iphoneModel.rotation, {
+                scrollTrigger: {
+                    trigger: "#camera",
+                    start: "top bottom",
+                    end: "top top",
+                    scrub: 1
+                },
+                y: Math.PI,
+                x: 0.1
+            });
+
+            gsap.to(iphoneModel.position, {
+                scrollTrigger: {
+                    trigger: "#camera",
+                    start: "top bottom",
+                    end: "top top",
+                    scrub: 1
+                },
+                x: -2.5
+            });
+
+            gsap.utils.toArray('.reveal').forEach(el => {
+                gsap.from(el, {
+                    scrollTrigger: { trigger: el, start: "top 85%" },
+                    opacity: 0,
+                    y: 30,
+                    duration: 1
+                });
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (iphoneModel) iphoneModel.rotation.y += 0.002;
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>
